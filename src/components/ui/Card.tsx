@@ -9,7 +9,7 @@ import { HTMLAttributes } from "react";
 function CardRoot({ className = "", ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white ${className}`}
+      className={`flex flex-col overflow-hidden rounded-lg border border-border bg-surface ${className}`}
       {...rest}
     />
   );

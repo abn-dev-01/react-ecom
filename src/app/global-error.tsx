@@ -5,7 +5,7 @@ import { ErrorState, RouteErrorProps } from "@/components/ui/ErrorState";
 
 // Replaces the root layout when the layout itself fails, so it has to render
 // its own <html> and <body>.
-export default function GlobalError({ error, unstable_retry }: RouteErrorProps) {
+export default function GlobalError({ error, retry }: RouteErrorProps) {
   return (
     <html lang="en">
       <body>
@@ -13,7 +13,7 @@ export default function GlobalError({ error, unstable_retry }: RouteErrorProps) 
         <ErrorState
           title="Something went wrong"
           error={error}
-          onRetry={unstable_retry}
+          onRetry={retry}
         />
       </body>
     </html>

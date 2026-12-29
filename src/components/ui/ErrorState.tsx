@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 
 export interface RouteErrorProps {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }
 
 /** Shared body of the error.tsx files. */

@@ -9,12 +9,12 @@ import {
   ShippingAddressInput,
 } from "@/lib/validation/shipping-address";
 import { postJson, ApiError } from "@/lib/api-client";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input, Select } from "@/components/ui/controls";
 
-const fieldClasses =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
-const labelClasses = "mb-1 block text-sm font-medium text-zinc-700";
-const errorClasses = "mt-1 text-sm text-red-600";
+const countryOptions = countries.map(({ code, label }) => ({ value: code, label }));
 
 export function ShippingAddressForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -26,6 +26,7 @@ export function ShippingAddressForm() {
     formState: { errors, isSubmitting },
   } = useForm<ShippingAddressInput>({
     resolver: zodResolver(shippingAddressSchema),
+    mode: "onTouched",
     defaultValues: {
       fullName: "",
       email: "",
@@ -54,14 +55,7 @@ export function ShippingAddressForm() {
   };
 
   if (isSubmitted) {
-    return (
-      <p
-        role="status"
-        className="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-800"
-      >
-        Shipping details saved. Checkout continues in a later module.
-      </p>
-    );
+    return <Alert tone="success">Shipping details saved.</Alert>;
   }
 
   return (
@@ -70,136 +64,70 @@ export function ShippingAddressForm() {
       className="flex max-w-md flex-col gap-4"
       noValidate
     >
-      <div>
-        <label htmlFor="fullName" className={labelClasses}>
-          Full name
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          className={fieldClasses}
-          aria-invalid={errors.fullName ? "true" : "false"}
-          aria-describedby={errors.fullName ? "fullName-error" : undefined}
-          {...register("fullName")}
-        />
-        {errors.fullName && (
-          <p id="fullName-error" role="alert" className={errorClasses}>
-            {errors.fullName.message}
-          </p>
+      <FormField label="Full name" error={errors.fullName?.message}>
+        {(control) => (
+          <Input {...control} autoComplete="name" {...register("fullName")} />
         )}
-      </div>
+      </FormField>
 
-      <div>
-        <label htmlFor="email" className={labelClasses}>
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          className={fieldClasses}
-          aria-invalid={errors.email ? "true" : "false"}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          {...register("email")}
-        />
-        {errors.email && (
-          <p id="email-error" role="alert" className={errorClasses}>
-            {errors.email.message}
-          </p>
+      <FormField label="Email" error={errors.email?.message}>
+        {(control) => (
+          <Input
+            {...control}
+            type="email"
+            autoComplete="email"
+            {...register("email")}
+          />
         )}
-      </div>
+      </FormField>
 
-      <div>
-        <label htmlFor="addressLine1" className={labelClasses}>
-          Street address
-        </label>
-        <input
-          id="addressLine1"
-          type="text"
-          className={fieldClasses}
-          aria-invalid={errors.addressLine1 ? "true" : "false"}
-          aria-describedby={errors.addressLine1 ? "addressLine1-error" : undefined}
-          {...register("addressLine1")}
-        />
-        {errors.addressLine1 && (
-          <p id="addressLine1-error" role="alert" className={errorClasses}>
-            {errors.addressLine1.message}
-          </p>
+      <FormField label="Street address" error={errors.addressLine1?.message}>
+        {(control) => (
+          <Input
+            {...control}
+            autoComplete="address-line1"
+            {...register("addressLine1")}
+          />
         )}
-      </div>
+      </FormField>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="city" className={labelClasses}>
-            City
-          </label>
-          <input
-            id="city"
-            type="text"
-            className={fieldClasses}
-            aria-invalid={errors.city ? "true" : "false"}
-            aria-describedby={errors.city ? "city-error" : undefined}
-            {...register("city")}
-          />
-          {errors.city && (
-            <p id="city-error" role="alert" className={errorClasses}>
-              {errors.city.message}
-            </p>
+        <FormField label="City" error={errors.city?.message}>
+          {(control) => (
+            <Input
+              {...control}
+              autoComplete="address-level2"
+              {...register("city")}
+            />
           )}
-        </div>
-
-        <div>
-          <label htmlFor="postalCode" className={labelClasses}>
-            Postal code
-          </label>
-          <input
-            id="postalCode"
-            type="text"
-            className={fieldClasses}
-            aria-invalid={errors.postalCode ? "true" : "false"}
-            aria-describedby={errors.postalCode ? "postalCode-error" : undefined}
-            {...register("postalCode")}
-          />
-          {errors.postalCode && (
-            <p id="postalCode-error" role="alert" className={errorClasses}>
-              {errors.postalCode.message}
-            </p>
+        </FormField>
+        <FormField label="Postal code" error={errors.postalCode?.message}>
+          {(control) => (
+            <Input
+              {...control}
+              autoComplete="postal-code"
+              {...register("postalCode")}
+            />
           )}
-        </div>
+        </FormField>
       </div>
 
-      <div>
-        <label htmlFor="country" className={labelClasses}>
-          Country
-        </label>
-        <select
-          id="country"
-          className={fieldClasses}
-          aria-invalid={errors.country ? "true" : "false"}
-          aria-describedby={errors.country ? "country-error" : undefined}
-          {...register("country")}
-        >
-          {countries.map((country) => (
-            <option key={country.code} value={country.code}>
-              {country.label}
-            </option>
-          ))}
-        </select>
-        {errors.country && (
-          <p id="country-error" role="alert" className={errorClasses}>
-            {errors.country.message}
-          </p>
+      <FormField label="Country" error={errors.country?.message}>
+        {(control) => (
+          <Select
+            {...control}
+            options={countryOptions}
+            autoComplete="country"
+            {...register("country")}
+          />
         )}
-      </div>
+      </FormField>
 
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save shipping details"}
       </Button>
 
-      {errors.root && (
-        <p role="alert" className={errorClasses}>
-          {errors.root.message}
-        </p>
-      )}
+      {errors.root && <Alert tone="error">{errors.root.message}</Alert>}
     </form>
   );
 }

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Product } from "@/types/product";
 import { useProductSearch } from "@/lib/hooks/useProductSearch";
 import { SearchBar } from "@/components/product/SearchBar";
+import { Alert } from "@/components/ui/Alert";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ProductList } from "@/components/product/ProductList";
 
 interface ProductCatalogProps {
@@ -22,19 +24,19 @@ export function ProductCatalog({ initialProducts }: ProductCatalogProps) {
       <SearchBar value={query} onChange={setQuery} />
 
       {isLoading && (
-        <p role="status" className="mb-4 text-sm text-zinc-500">
-          Searching…
-        </p>
+        <>
+          <p role="status" className="sr-only">
+            Searching…
+          </p>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-120" />
+            ))}
+          </div>
+        </>
       )}
 
-      {error && (
-        <p
-          role="alert"
-          className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-        >
-          {error}
-        </p>
-      )}
+      {error && <Alert tone="error">{error}</Alert>}
 
       {!isLoading && !error && <ProductList products={products} />}
     </div>

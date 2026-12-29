@@ -7,7 +7,7 @@ interface ProductListProps {
 
 export function ProductList({ products }: ProductListProps) {
   if (products.length === 0) {
-    return <p className="text-zinc-600">No products found.</p>;
+    return <p className="text-muted">No products found.</p>;
   }
 
   return (

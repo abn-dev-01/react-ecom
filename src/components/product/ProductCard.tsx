@@ -1,10 +1,10 @@
-"use client"; // needed because this component uses useState (interactivity)
+"use client";
 
-import { useState } from "react";
 import { Product } from "@/types/product";
 import { formatPrice } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { useFavorites } from "@/components/providers/ShopProvider";
 import { AddToCartForm } from "@/components/product/AddToCartForm";
 
 interface ProductCardProps {
@@ -12,7 +12,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const [isFavorited, setIsFavorited] = useState(false);
+  const { favorites, toggleFavorite } = useFavorites();
+  const isFavorited = favorites.includes(product.id);
 
   return (
     <Card>
@@ -26,11 +27,9 @@ export function ProductCard({ product }: ProductCardProps) {
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => setIsFavorited((prev) => !prev)}
+          onClick={() => toggleFavorite(product.id)}
           aria-pressed={isFavorited}
-          aria-label={
-            isFavorited ? "Remove from favorites" : "Add to favorites"
-          }
+          aria-label={`Favorite ${product.name}`}
           className="absolute right-2 top-2 h-8 w-8 rounded-full p-0 text-lg leading-none shadow"
         >
           {isFavorited ? "♥" : "♡"}
@@ -38,14 +37,14 @@ export function ProductCard({ product }: ProductCardProps) {
       </Card.Media>
 
       <Card.Body>
-        <h3 className="font-semibold text-zinc-900">{product.name}</h3>
-        <p className="text-sm text-zinc-600">{product.description}</p>
-        <p className="mt-2 font-medium text-zinc-900">
+        <h3 className="font-semibold">{product.name}</h3>
+        <p className="text-sm text-muted">{product.description}</p>
+        <p className="mt-2 font-medium">
           {formatPrice(product.priceInCents)}
         </p>
-        <p className="text-xs text-zinc-500">{product.stock} in stock</p>
+        <p className="text-xs text-muted">{product.stock} in stock</p>
 
-        <div className="mt-3 border-t border-zinc-100 pt-3">
+        <div className="mt-3 border-t border-border pt-3">
           <AddToCartForm product={product} />
         </div>
       </Card.Body>

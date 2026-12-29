@@ -28,6 +28,7 @@ Open <http://localhost:3000>.
 | `/tasks/new` | Create a task, with an optional attachment and preview |
 | `/tasks/[id]` | Task details, delete with confirmation |
 | `/tasks/[id]/edit` | Edit a task, replace or remove its attachment |
+| `/settings` | Your name, used to mark and assign your own tasks |
 | `/shop`, `/shop/cart` | Storefront: catalog, favorites, cart, shipping form |
 
 Tasks and attachments are kept in the memory of the server process. They reset when the server restarts, so this mock backend doesn't suit a deployment with several instances.

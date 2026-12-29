@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTask, updateTask } from "@/app/(dashboard)/tasks/actions";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { AttachmentField } from "@/components/tasks/AttachmentField";
 import { Alert } from "@/components/ui/Alert";
@@ -28,6 +29,7 @@ const priorityOptions = toOptions(PRIORITY_LABELS);
 export function TaskForm({ task }: { task?: Task }) {
   const router = useRouter();
   const showToast = useToast();
+  const { name: userName } = usePreferences().preferences;
 
   const {
     register,
@@ -123,9 +125,26 @@ export function TaskForm({ task }: { task?: Task }) {
             />
           )}
         </FormField>
-        <FormField label="Assignee" error={errors.assignee?.message}>
-          {(control) => <Input {...control} {...register("assignee")} />}
-        </FormField>
+        <div>
+          <FormField label="Assignee" error={errors.assignee?.message}>
+            {(control) => <Input {...control} {...register("assignee")} />}
+          </FormField>
+          {userName !== "" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-1 text-brand-text"
+              onClick={() =>
+                setValue("assignee", userName, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            >
+              Assign to me
+            </Button>
+          )}
+        </div>
         <FormField label="Due date" error={errors.dueDate?.message}>
           {(control) => (
             <Input {...control} type="date" {...register("dueDate")} />

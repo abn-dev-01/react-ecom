@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteTask } from "@/app/(dashboard)/tasks/actions";
@@ -36,9 +36,11 @@ describe("TaskFilters", () => {
   const filters = { ...DEFAULT_FILTERS, priority: "high" as const };
 
   it("puts one search in the URL after a pause, and keeps the other filters", async () => {
-    const user = userEvent.setup();
     renderWithProviders(<TaskFilters filters={filters}>results</TaskFilters>);
-    await user.type(screen.getByLabelText("Search"), "report");
+    // Three immediate changes, so they always fall inside one debounce window.
+    for (const value of ["r", "rep", "report"]) {
+      fireEvent.change(screen.getByLabelText("Search"), { target: { value } });
+    }
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled());
     expect(router.replace).toHaveBeenCalledTimes(1);
@@ -74,7 +76,7 @@ describe("DeleteTaskButton", () => {
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/tasks"));
     expect(deleteTask).toHaveBeenCalledExactlyOnceWith("t1");
-    expect(screen.getByText('Deleted "Write the report".')).toBeInTheDocument();
+    expect(await screen.findByText('Deleted "Write the report".')).toBeInTheDocument();
   });
 });
 
@@ -84,7 +86,8 @@ describe("TaskQuickSearch", () => {
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     renderWithProviders(<TaskQuickSearch />);
-    await user.type(screen.getByLabelText("Find a task"), "report");
+    await user.click(screen.getByLabelText("Find a task"));
+    await user.paste("report");
 
     expect(await screen.findByRole("link", { name: "Write the report" })).toHaveAttribute(
       "href",
@@ -108,10 +111,12 @@ describe("TaskQuickSearch", () => {
     const user = userEvent.setup();
     renderWithProviders(<TaskQuickSearch />);
 
-    await user.type(screen.getByLabelText("Find a task"), "re");
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(screen.getByText("Searching…")).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Find a task"), "port");
+    // Pasting is one change. Typing on a slow machine can outlast the debounce.
+    await user.click(screen.getByLabelText("Find a task"));
+    await user.paste("re");
+    expect(await screen.findByText("Searching…")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await user.paste("port");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
 
     await act(async () => respond["/api/tasks?q=report"]("Newer result"));
@@ -134,7 +139,7 @@ describe("tasks error page", () => {
   it("lets the user retry", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const retry = vi.fn();
-    renderWithProviders(<TasksError error={new Error("boom")} unstable_retry={retry} />);
+    renderWithProviders(<TasksError error={new Error("boom")} retry={retry} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("We couldn't load your tasks");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));

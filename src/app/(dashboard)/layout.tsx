@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 const links = [
   { href: "/", label: "Overview" },
   { href: "/tasks", label: "Tasks" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

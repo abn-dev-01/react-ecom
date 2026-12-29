@@ -1,4 +1,5 @@
 import { Table } from "@/components/ui/Table";
+import { AssigneeName } from "@/components/tasks/AssigneeName";
 import { TaskLink } from "@/components/tasks/TaskLink";
 import { DueDate, PriorityBadge, StatusBadge } from "@/components/tasks/badges";
 import type { Task } from "@/types/task";
@@ -28,7 +29,7 @@ export function TaskTable({ tasks, today }: { tasks: Task[]; today: string }) {
               <PriorityBadge priority={task.priority} />
             </Table.Cell>
             <Table.Cell className="whitespace-nowrap">
-              {task.assignee || <span className="text-muted">Unassigned</span>}
+              <AssigneeName assignee={task.assignee} />
             </Table.Cell>
             <Table.Cell className="whitespace-nowrap">
               <DueDate task={task} today={today} />

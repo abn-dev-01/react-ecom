@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
+import { AssigneeName } from "@/components/tasks/AssigneeName";
 import { AttachmentPreview } from "@/components/tasks/AttachmentPreview";
 import { DeleteTaskButton } from "@/components/tasks/DeleteTaskButton";
 import { DueDate, PriorityBadge, StatusBadge } from "@/components/tasks/badges";
@@ -85,7 +86,9 @@ export default async function TaskPage({ params }: TaskPageProps) {
         <dl className="flex flex-col gap-4 text-sm">
           <div>
             <dt className="text-muted">Assignee</dt>
-            <dd>{task.assignee || "Unassigned"}</dd>
+            <dd>
+              <AssigneeName assignee={task.assignee} />
+            </dd>
           </div>
           <div>
             <dt className="text-muted">Due date</dt>

@@ -17,11 +17,16 @@ The browser never keeps its own copy of the task list, so there is nothing to sy
 | A move not yet confirmed | `useOptimistic` | Rolls back by itself when the action fails |
 | Form input | React Hook Form | Local to the form. The description is a controlled input, because its character counter needs every keystroke |
 | Toasts | React Context | Needed from every page |
-| Cart, favorites, theme | `usePersistentState` (localStorage) | Belongs to this browser, survives a reload |
+| User preferences: name and theme | React Context, saved in localStorage | Read on several pages, belongs to this browser |
+| Cart and favorites (storefront) | React Context, saved in localStorage | Same reasons |
 
 ## Decisions and trade-offs
 
 **Context instead of Zustand.** Most shared state here belongs to the server or the URL. What is left is small and changes rarely, so Context needs no dependency. Zustand becomes the better choice when many components read different parts of one frequently changing store, because it can subscribe a component to a single part.
+
+**Preferences in Context, filters in the URL.** `PreferencesProvider` holds the user's name and theme. The name is set on `/settings` and read by the task form ("Assign to me"), the task table and the task page ("(you)"). The theme is changed in the header. No server request and no URL describes these values, and several distant components need them, which is what Context is for.
+
+The filters could have moved into Context as well, but they would lose more than they gain: a filtered list could no longer be shared, bookmarked or reloaded, and the server could not read the filters to render the list. The cost of Context is that every consumer re-renders when any preference changes. With two values that rarely change, this doesn't matter. The name is only a preference, not a sign-in: it proves nothing about who the user is and must never decide what someone may do.
 
 **Server Actions for changes, route handlers for two reads.** An action returns the new data and the updated page in one round trip. Route handlers serve what needs a plain URL: `GET /api/tasks` for the quick search, which cancels superseded requests, and `GET /api/attachments/[id]` for files. Next.js runs the Server Actions of one client one at a time, so they don't suit parallel requests.
 
@@ -59,9 +64,11 @@ The tests replace only the boundary: `fetch`, or the Server Action a component c
 | `TaskBoard.test.tsx` | Optimistic move, rollback, undo, drop |
 | `task-views.test.tsx` | Table, filters, delete confirmation, quick search with superseded requests, error page |
 | `lib/tasks/tasks.test.ts` | Filtering, sorting, URL parameters, due dates |
-| `layout.test.tsx` | Navigation, theme, toast timing |
+| `layout.test.tsx` | Navigation, theme, shared preferences, toast timing |
 | `api/routes.test.ts` | Route handlers |
 | `ProductCatalog`, `CartContents`, `AddToCartForm`, `ShippingAddressForm`, `useProductSearch` | Storefront, including superseded and failed requests |
+
+Wait for what the user sees, not for the call behind it. One test waited until `fetch` was called and then expected the loading state at once. React renders that state a moment later, so the test failed on slower machines.
 
 ## A bug worth remembering
 

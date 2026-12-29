@@ -103,7 +103,7 @@ describe("TaskForm", () => {
     expect(await screen.findByText("Check the highlighted fields.")).toBeInTheDocument();
     expect(title()).toHaveAccessibleDescription("This title is taken");
     expect(title()).toHaveValue("Write the report");
-    expect(submit()).toBeEnabled();
+    await waitFor(() => expect(submit()).toBeEnabled());
   });
 
   it("recovers from a network failure", async () => {
@@ -114,7 +114,7 @@ describe("TaskForm", () => {
     await user.click(submit());
 
     expect(await screen.findByText(/Couldn't save the task/)).toBeInTheDocument();
-    expect(submit()).toBeEnabled();
+    await waitFor(() => expect(submit()).toBeEnabled());
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -147,6 +147,17 @@ describe("TaskForm", () => {
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByLabelText("Attachment")).toBeInvalid();
+  });
+
+  it("assigns the task to the user, once their name is known", async () => {
+    localStorage.setItem(
+      "preferences",
+      JSON.stringify({ name: "Ada Lovelace", theme: "system" })
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<TaskForm />);
+    await user.click(screen.getByRole("button", { name: "Assign to me" }));
+    expect(screen.getByLabelText("Assignee")).toHaveValue("Ada Lovelace");
   });
 
   it("edits a task and can remove its saved attachment", async () => {

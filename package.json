@@ -29,11 +29,12 @@
     "vitest": "^4.1.10"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.4.0",
     "next": "^16.2.11",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.85.0",
-    "zod": "^4.4.3",
-    "@hookform/resolvers": "^5.4.0"
+    "server-only": "^0.0.1",
+    "zod": "^4.4.3"
   }
 }

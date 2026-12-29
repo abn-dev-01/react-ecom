@@ -14,6 +14,9 @@ export default defineConfig({
       // Mirrors the "@/*" path alias from tsconfig.json so test files can
       // import components the same way the app does.
       "@": path.resolve(__dirname, "./src"),
+      // Next.js resolves this marker package itself. Outside Next.js it throws
+      // on import, by design.
+      "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
     },
   },
 });

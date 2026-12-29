@@ -24,7 +24,6 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 afterEach(() => {
-  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -41,6 +40,10 @@ describe("ShippingAddressForm", () => {
     expect(screen.getByText("Enter your street address")).toBeInTheDocument();
     expect(screen.getByText("Enter your city")).toBeInTheDocument();
     expect(screen.getByText("Enter a valid postal code")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeInvalid();
+    expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
+      "Enter a valid email address"
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -54,7 +57,7 @@ describe("ShippingAddressForm", () => {
 
     expect(
       await screen.findByText(
-        "Shipping details saved. Checkout continues in a later module."
+        "Shipping details saved."
       )
     ).toBeInTheDocument();
 
@@ -103,7 +106,7 @@ describe("ShippingAddressForm", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Shipping details saved. Checkout continues in a later module.")
+        screen.getByText("Shipping details saved.")
       ).toBeInTheDocument();
     });
   });

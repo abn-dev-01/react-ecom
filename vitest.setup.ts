@@ -2,3 +2,22 @@
 // toBeDisabled, toHaveTextContent, etc.) — imported once here so every
 // test file gets them without a per-file import.
 import "@testing-library/jest-dom/vitest";
+import { afterEach, vi } from "vitest";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  // The persisted cart, favorites and theme must not leak between tests.
+  // Server tests run in Node, which has no localStorage to clear.
+  if (typeof window !== "undefined") window.localStorage.clear();
+});
+
+// jsdom doesn't implement modal dialogs. This covers only opening and closing;
+// focus trapping and Escape are the browser's job.
+if (typeof HTMLDialogElement !== "undefined") {
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function () {
+    this.open = false;
+  };
+}

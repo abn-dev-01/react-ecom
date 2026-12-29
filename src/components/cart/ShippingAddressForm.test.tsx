@@ -83,7 +83,7 @@ describe("ShippingAddressForm", () => {
     // Unlike a client validation error, a server rejection doesn't wipe
     // the form — the user's input (and the retry button) are still there.
     expect(
-      screen.getByRole("button", { name: "Save shipping details" })
+      await screen.findByRole("button", { name: "Save shipping details" })
     ).toBeInTheDocument();
   });
 

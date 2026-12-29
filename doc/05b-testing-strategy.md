@@ -23,7 +23,7 @@ New scripts: `npm test` (runs once, for CI/verification) and `npm run test:watch
 
 | File | Role |
 |---|---|
-| `vitest.config.ts` | Test runner config — jsdom environment, `@/*` path alias, setup file. |
+| `vitest.config.mts` | Test runner config — jsdom environment, `@/*` path alias, setup file. |
 | `vitest.setup.ts` | Loads jest-dom matchers globally. |
 | `src/components/product/AddToCartForm.test.tsx` | Form submission, client validation, server error, loading state. |
 | `src/components/cart/ShippingAddressForm.test.tsx` | Same coverage for the shipping form. |

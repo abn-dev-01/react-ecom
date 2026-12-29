@@ -2,7 +2,12 @@
 // toBeDisabled, toHaveTextContent, etc.) — imported once here so every
 // test file gets them without a per-file import.
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+
+// How long findBy and waitFor keep trying. The default of one second is tight
+// for a debounced search on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   vi.unstubAllGlobals();

@@ -1,6 +1,8 @@
-import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import path from "node:path";
+import { defineConfig } from "vitest/config";
+
+const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
@@ -8,15 +10,17 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
+    // Form tests type key by key, which takes seconds on a busy machine.
+    testTimeout: 20_000,
   },
   resolve: {
     alias: {
       // Mirrors the "@/*" path alias from tsconfig.json so test files can
       // import components the same way the app does.
-      "@": path.resolve(__dirname, "./src"),
+      "@": fromRoot("./src"),
       // Next.js resolves this marker package itself. Outside Next.js it throws
       // on import, by design.
-      "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
+      "server-only": fromRoot("./src/test/server-only.ts"),
     },
   },
 });

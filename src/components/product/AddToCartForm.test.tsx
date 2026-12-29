@@ -134,11 +134,11 @@ describe("AddToCartForm", () => {
     });
     const user = userEvent.setup();
     renderWithProviders(<AddToCartForm product={buildProduct({ stock: 1 })} />);
-    const button = screen.getByRole("button", { name: "Add to Cart" });
+    const addButton = () => screen.findByRole("button", { name: "Add to Cart" });
 
-    await user.click(button);
+    await user.click(await addButton());
     await screen.findByText(`Added 1 × ${product.name} (Small).`);
-    await user.click(button);
+    await user.click(await addButton());
 
     expect(
       await screen.findByText("Only 1 in stock, and 1 already in your cart.")
@@ -155,6 +155,6 @@ describe("AddToCartForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Couldn't add to cart. Try again."
     );
-    expect(screen.getByRole("button", { name: "Add to Cart" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Add to Cart" })).toBeEnabled();
   });
 });

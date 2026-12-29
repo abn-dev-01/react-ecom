@@ -48,8 +48,10 @@ describe("useProductSearch", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.current.isLoading).toBe(false);
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(result.current.isLoading).toBe(true);
+    // Wait for the rendered state, not for the fetch call: React renders the
+    // loading state shortly after the request starts.
+    await waitFor(() => expect(result.current.isLoading).toBe(true));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
 
     resolveFetch({
       ok: true,

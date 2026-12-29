@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { TaskLink } from "@/components/tasks/TaskLink";
 import { StatusBadge } from "@/components/tasks/badges";
 import { Alert } from "@/components/ui/Alert";
 import { FormField } from "@/components/ui/FormField";
@@ -54,12 +54,7 @@ export function TaskQuickSearch() {
         <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
           {items.map((task) => (
             <li key={task.id} className="flex justify-between gap-3 px-4 py-3 text-sm">
-              <Link
-                href={`/tasks/${task.id}`}
-                className="font-medium hover:text-brand-text hover:underline"
-              >
-                {task.title}
-              </Link>
+              <TaskLink task={task} />
               <StatusBadge status={task.status} />
             </li>
           ))}

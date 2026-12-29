@@ -15,7 +15,7 @@ The browser never keeps its own copy of the task list, so there is nothing to sy
 | Tasks | Server | One source of truth |
 | Filters, sorting, view | URL | Can be shared and bookmarked, survives a reload |
 | A move not yet confirmed | `useOptimistic` | Rolls back by itself when the action fails |
-| Form input | React Hook Form | Local to the form |
+| Form input | React Hook Form | Local to the form. The description is a controlled input, because its character counter needs every keystroke |
 | Toasts | React Context | Needed from every page |
 | Cart, favorites, theme | `usePersistentState` (localStorage) | Belongs to this browser, survives a reload |
 
@@ -33,6 +33,15 @@ The browser never keeps its own copy of the task list, so there is nothing to sy
 
 **Semantic color tokens.** Components use names such as `surface` and `muted`, and `globals.css` maps them for each theme. Only the badges and alerts need `dark:` classes.
 
+## Custom hooks
+
+| Hook | What it owns |
+|---|---|
+| `useTaskFilters` | Filters in the URL and the debounced search text |
+| `useMoveTask` | Optimistic move, rollback and undo |
+| `useDebouncedSearch` | Debounce, cancellation and optional cache for a search endpoint |
+| `usePersistentState` | Validated state in localStorage, safe during hydration |
+
 ## Error and loading behavior
 
 - `loading.tsx` shows a skeleton while `/tasks` or a task loads. The overview uses `<Suspense>` instead, so its heading and search appear at once.
@@ -46,9 +55,9 @@ The tests replace only the boundary: `fetch`, or the Server Action a component c
 | File | What it covers |
 |---|---|
 | `tasks/actions.test.ts` | Create, edit, move, delete, server validation, attachments |
-| `TaskForm.test.tsx` | Validation on blur, pending, server and network errors, file preview |
+| `TaskForm.test.tsx` | Validation on blur, character counter, pending, server and network errors, file preview |
 | `TaskBoard.test.tsx` | Optimistic move, rollback, undo, drop |
-| `task-views.test.tsx` | Table, filters, delete confirmation, quick search, error page |
+| `task-views.test.tsx` | Table, filters, delete confirmation, quick search with superseded requests, error page |
 | `lib/tasks/tasks.test.ts` | Filtering, sorting, URL parameters, due dates |
 | `layout.test.tsx` | Navigation, theme, toast timing |
 | `api/routes.test.ts` | Route handlers |

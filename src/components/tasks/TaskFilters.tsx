@@ -1,7 +1,7 @@
 "use client";
 
-import { ReactNode, useEffect, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { ReactNode } from "react";
+import { useTaskFilters } from "@/components/tasks/useTaskFilters";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input, Select, toOptions } from "@/components/ui/controls";
@@ -11,8 +11,6 @@ import {
   TaskFilters as Filters,
   toTaskQuery,
 } from "@/lib/tasks/filters";
-
-const SEARCH_DEBOUNCE_MS = 300;
 
 const statusOptions = toOptions({ all: "All statuses", ...STATUS_LABELS });
 const priorityOptions = toOptions({ all: "All priorities", ...PRIORITY_LABELS });
@@ -28,47 +26,8 @@ interface TaskFiltersProps {
   children: ReactNode;
 }
 
-/**
- * The URL owns the filters, so a filtered view can be shared, bookmarked and
- * restored with the back button. Only the search text being typed is local.
- */
 export function TaskFilters({ filters, children }: TaskFiltersProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isPending, startTransition] = useTransition();
-  const [draft, setDraft] = useState(filters.q);
-  const [appliedQuery, setAppliedQuery] = useState(filters.q);
-
-  // The URL changed from outside, for example with the back button.
-  if (filters.q !== appliedQuery) {
-    setAppliedQuery(filters.q);
-    if (draft.trim() === appliedQuery) setDraft(filters.q);
-  }
-
-  function apply(changes: Partial<Filters>) {
-    const next = { ...filters, q: draft.trim(), ...changes };
-    startTransition(() => {
-      router.replace(`${pathname}${toTaskQuery(next)}`, { scroll: false });
-    });
-  }
-
-  useEffect(() => {
-    const q = draft.trim();
-    if (q === filters.q) return;
-    const timeoutId = setTimeout(() => {
-      startTransition(() => {
-        router.replace(`${pathname}${toTaskQuery({ ...filters, q })}`, {
-          scroll: false,
-        });
-      });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timeoutId);
-  }, [draft, filters, pathname, router]);
-
-  function clear() {
-    setDraft("");
-    apply({ ...DEFAULT_FILTERS, view: filters.view });
-  }
+  const { searchText, setSearchText, apply, isPending } = useTaskFilters(filters);
 
   const hasFilters =
     toTaskQuery({ ...filters, view: "table", sort: "updated" }) !== "";
@@ -81,9 +40,9 @@ export function TaskFilters({ filters, children }: TaskFiltersProps) {
             <Input
               {...control}
               type="search"
-              value={draft}
+              value={searchText}
               placeholder="Title, description or assignee"
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => setSearchText(event.target.value)}
             />
           )}
         </FormField>
@@ -138,7 +97,11 @@ export function TaskFilters({ filters, children }: TaskFiltersProps) {
           </Button>
         ))}
         {hasFilters && (
-          <Button size="sm" variant="ghost" onClick={clear}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => apply({ ...DEFAULT_FILTERS, view: filters.view })}
+          >
             Clear filters
           </Button>
         )}

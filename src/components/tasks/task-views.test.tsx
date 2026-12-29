@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteTask } from "@/app/(dashboard)/tasks/actions";
@@ -92,6 +92,33 @@ describe("TaskQuickSearch", () => {
     );
     expect(screen.getByText("1 task found")).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toBe("/api/tasks?q=report");
+  });
+
+  it("shows that it is searching, and ignores an answer that arrives too late", async () => {
+    // Each request stays open until the test answers it, in reverse order.
+    const respond: Record<string, (title: string) => void> = {};
+    const fetchMock = vi.fn(
+      (url: string) =>
+        new Promise<Response>((resolve) => {
+          respond[url] = (title) =>
+            resolve(jsonResponse({ tasks: [buildTask({ title })] }));
+        })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithProviders(<TaskQuickSearch />);
+
+    await user.type(screen.getByLabelText("Find a task"), "re");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(screen.getByText("Searching…")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Find a task"), "port");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    await act(async () => respond["/api/tasks?q=report"]("Newer result"));
+    expect(screen.getByRole("link", { name: "Newer result" })).toBeInTheDocument();
+    expect(screen.queryByText("Searching…")).not.toBeInTheDocument();
+    await act(async () => respond["/api/tasks?q=re"]("Stale result"));
+    expect(screen.queryByText("Stale result")).not.toBeInTheDocument();
   });
 
   it("explains a network failure", async () => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTask, updateTask } from "@/app/(dashboard)/tasks/actions";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -13,7 +13,12 @@ import { buttonClasses } from "@/components/ui/button-classes";
 import { FormField } from "@/components/ui/FormField";
 import { Input, Select, Textarea, toOptions } from "@/components/ui/controls";
 import { PRIORITY_LABELS, STATUS_LABELS } from "@/lib/tasks/constants";
-import { taskFormSchema, TaskFormValues, toTaskFormData } from "@/lib/tasks/schema";
+import {
+  DESCRIPTION_MAX_LENGTH,
+  taskFormSchema,
+  TaskFormValues,
+  toTaskFormData,
+} from "@/lib/tasks/schema";
 import type { Task } from "@/types/task";
 
 const statusOptions = toOptions(STATUS_LABELS);
@@ -45,6 +50,12 @@ export function TaskForm({ task }: { task?: Task }) {
       attachment: null,
       removeAttachment: false,
     },
+  });
+  // Controlled, because the counter needs the text on every keystroke. The other
+  // fields stay registered and don't re-render the form while typing.
+  const { field: description } = useController({
+    control: formControl,
+    name: "description",
   });
   const attachment = useWatch({ control: formControl, name: "attachment" });
   const removeAttachment = useWatch({
@@ -89,10 +100,12 @@ export function TaskForm({ task }: { task?: Task }) {
         {(control) => <Input {...control} {...register("title")} />}
       </FormField>
 
-      <FormField label="Description" error={errors.description?.message}>
-        {(control) => (
-          <Textarea {...control} rows={4} {...register("description")} />
-        )}
+      <FormField
+        label="Description"
+        hint={`${description.value.length} of ${DESCRIPTION_MAX_LENGTH} characters`}
+        error={errors.description?.message}
+      >
+        {(control) => <Textarea {...control} rows={4} {...description} />}
       </FormField>
 
       <div className="grid gap-5 sm:grid-cols-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import { DragEvent, useState } from "react";
-import Link from "next/link";
+import { TaskLink } from "@/components/tasks/TaskLink";
 import { useMoveTask } from "@/components/tasks/useMoveTask";
 import { DueDate, PriorityBadge } from "@/components/tasks/badges";
 import { Card } from "@/components/ui/Card";
@@ -90,13 +90,8 @@ function TaskCard({ task, today, onMove }: TaskCardProps) {
       className="cursor-grab active:cursor-grabbing"
     >
       <Card.Body className="gap-2">
-        <Link
-          href={`/tasks/${task.id}`}
-          draggable={false} // drags the card, not the link's URL
-          className="font-medium hover:text-brand-text hover:underline"
-        >
-          {task.title}
-        </Link>
+        {/* Not draggable, so a drag moves the card and not the link's URL. */}
+        <TaskLink task={task} draggable={false} />
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <PriorityBadge priority={task.priority} />
           <DueDate task={task} today={today} />

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Table } from "@/components/ui/Table";
+import { TaskLink } from "@/components/tasks/TaskLink";
 import { DueDate, PriorityBadge, StatusBadge } from "@/components/tasks/badges";
 import type { Task } from "@/types/task";
 
@@ -19,12 +19,7 @@ export function TaskTable({ tasks, today }: { tasks: Task[]; today: string }) {
         {tasks.map((task) => (
           <Table.Row key={task.id}>
             <Table.Cell className="min-w-56">
-              <Link
-                href={`/tasks/${task.id}`}
-                className="font-medium hover:text-brand-text hover:underline"
-              >
-                {task.title}
-              </Link>
+              <TaskLink task={task} />
             </Table.Cell>
             <Table.Cell>
               <StatusBadge status={task.status} />

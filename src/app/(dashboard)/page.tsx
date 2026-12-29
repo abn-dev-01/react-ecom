@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Container } from "@/components/layout/Container";
+import { TaskLink } from "@/components/tasks/TaskLink";
 import { TaskQuickSearch } from "@/components/tasks/TaskQuickSearch";
 import { DueDate, PriorityBadge } from "@/components/tasks/badges";
 import { buttonClasses } from "@/components/ui/button-classes";
@@ -71,12 +72,7 @@ async function TaskSummary() {
               key={task.id}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm"
             >
-              <Link
-                href={`/tasks/${task.id}`}
-                className="mr-auto font-medium hover:text-brand-text hover:underline"
-              >
-                {task.title}
-              </Link>
+              <TaskLink task={task} className="mr-auto" />
               <PriorityBadge priority={task.priority} />
               <DueDate task={task} today={today} />
             </li>

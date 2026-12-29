@@ -44,6 +44,22 @@ describe("TaskForm", () => {
     await waitFor(() => expect(title()).toBeValid());
   });
 
+  it("counts the description as it is typed and rejects one that is too long", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TaskForm />);
+    const description = screen.getByLabelText("Description");
+
+    await user.type(description, "Hello");
+    expect(description).toHaveAccessibleDescription("5 of 2000 characters");
+
+    await user.click(description);
+    await user.paste("x".repeat(1996));
+    await user.tab();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Shorten the description to 2000 characters"
+    );
+  });
+
   it("doesn't call the server while the form is invalid", async () => {
     const user = userEvent.setup();
     renderWithProviders(<TaskForm />);

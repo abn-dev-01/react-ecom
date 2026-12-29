@@ -1,6 +1,6 @@
-# Study Plan — E-Commerce Storefront (React / Next.js)
+# Study Plan — React / Next.js
 
-Project goal: become a Senior Front-End Developer through hands-on, feature-driven learning, using this storefront as the single evolving project.
+Project goal: become a Senior Front-End Developer through hands-on, feature-driven learning, first on a storefront and then on the capstone, a Task Management Dashboard.
 
 Stack: React, Next.js (App Router), TypeScript, Tailwind CSS.
 
@@ -44,6 +44,10 @@ Each module has a concrete deliverable built inside the storefront.
    State management choice, folder structure, refactoring, performance.
    Build: refactor cart/state layer at scale.
 
+## Capstone — Task Management Dashboard
+
+The dashboard is the application's main section, at `/` and `/tasks`. The storefront from Modules 1–5 is kept at `/shop`. Design decisions: `doc/06-task-dashboard.md`.
+
 ## Status
 
 - [x] Module 1 — React Fundamentals & Mental Model
@@ -55,3 +59,4 @@ Each module has a concrete deliverable built inside the storefront.
 - [ ] Module 7 — Auth & Protected Routes
 - [ ] Module 8 — Testing (Vitest + RTL)
 - [ ] Module 9 — Frontend Architecture
+- [x] Capstone — Task Management Dashboard

@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Taskboard
 
-## Getting Started
+A task management dashboard built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. The repository also contains the storefront built during the first modules of the program.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production build and server |
+| `npm test` | All tests, once |
+| `npm run test:watch` | Tests in watch mode |
+| `npm run lint` | ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+| Route | What it does |
+|---|---|
+| `/` | Task counts, tasks that are overdue or due this week, quick search |
+| `/tasks` | Table or board view, with search, filters and sorting kept in the URL |
+| `/tasks/new` | Create a task, with an optional attachment and preview |
+| `/tasks/[id]` | Task details, delete with confirmation |
+| `/tasks/[id]/edit` | Edit a task, replace or remove its attachment |
+| `/shop`, `/shop/cart` | Storefront: catalog, favorites, cart, shipping form |
 
-To learn more about Next.js, take a look at the following resources:
+Tasks and attachments are kept in the memory of the server process. They reset when the server restarts, so this mock backend doesn't suit a deployment with several instances.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/app/(dashboard)   Dashboard routes, Server Actions, loading and error files
+src/app/shop          Storefront routes
+src/app/api           Route handlers
+src/components/ui     Reusable primitives: Button, FormField, Table, Badge, dialog
+src/components/tasks  Dashboard components
+src/lib/tasks         Task schema, filters, dates and repository
+src/test              Test fixtures and the render helper
+```
 
-## Deploy on Vercel
+## Documentation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Task dashboard: design decisions and trade-offs](doc/06-task-dashboard.md)
+- [Study plan](STUDY_PLAN.md)
+- `doc/01` to `doc/05b`: notes written during each storefront module. They describe the code as it was then, when the storefront was at `/`.

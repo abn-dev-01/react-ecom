@@ -1,8 +1,6 @@
-# Testing Strategy — pulled forward to satisfy the external curriculum's Module 5
+# Testing Strategy
 
-## Why this doc exists, and why it's numbered "05b"
-
-The pasted external requirements document's "Module 5 — Testing Strategy" doesn't match this project's own `STUDY_PLAN.md`, where Module 5 is "Async & API Communication" and testing is Module 8. Per your instruction, testing was pulled forward now rather than waiting for Module 8, so this document covers that work directly. `STUDY_PLAN.md` is intentionally left showing Module 8 as still open — the tooling and initial test coverage built here is the foundation Module 8 will expand on once Modules 6 and 7 add more to test.
+These notes cover the first test files, written alongside Module 5. The tests added with the task dashboard are described in `06-task-dashboard.md`.
 
 ## New dependencies
 
@@ -19,8 +17,6 @@ Added to `package.json` as `devDependencies` (run `npm install`):
 | `@testing-library/user-event` | `^14.6.4` | Simulates real user interaction (typing, clicking, selecting). |
 | `jsdom` | `^30.0.1` | Browser-like DOM environment the tests run in. |
 
-All versions were confirmed against the live npm registry at the time of writing, not assumed.
-
 New scripts: `npm test` (runs once, for CI/verification) and `npm run test:watch` (interactive).
 
 ## What was built
@@ -32,10 +28,6 @@ New scripts: `npm test` (runs once, for CI/verification) and `npm run test:watch
 | `src/components/product/AddToCartForm.test.tsx` | Form submission, client validation, server error, loading state. |
 | `src/components/cart/ShippingAddressForm.test.tsx` | Same coverage for the shipping form. |
 | `src/lib/hooks/useProductSearch.test.ts` | Loading state, error state, and caching, tested directly on the hook. |
-
-## An important limitation, stated plainly
-
-I could not run `npm install` or `npm test` myself to confirm these tests pass — this sandbox's filesystem is extremely slow for bulk operations on your project folder (the same constraint that made earlier `npm install` runs take many minutes; documented in the Module 1 setup conversation). Every test here follows well-established, standard Vitest/Testing Library patterns, and I traced each one against the actual component/hook source line by line while writing it — but "should be correct by careful inspection" is not the same as "verified by running." **Please run `npm install && npm test` and tell me the result.** If anything fails, paste the output and I'll fix it — that's a normal, expected step here, not a sign something went wrong with the approach.
 
 ## Behavior-driven, not implementation-driven
 
@@ -79,7 +71,7 @@ The test controls exactly when the "request" completes, so the pending state is 
 
 ## Testing the hook directly vs. testing it through the UI
 
-`useProductSearch.test.ts` uses `renderHook` to test the hook in isolation, rather than typing into the search box and waiting for the debounce through the full `ProductCatalog` component tree. This is a deliberate scope decision: the hook owns the actual async logic (debounce, cache, cancellation) — testing it directly makes failures point at the right place immediately, and keeps the test independent of `SearchBar`'s markup. `ProductCatalog` itself is thin enough (it just renders whatever the hook returns) that it doesn't need its own dedicated test file yet; if it grows more UI logic later, it should get one.
+`useProductSearch.test.ts` uses `renderHook` to test the hook in isolation, rather than typing into the search box and waiting for the debounce through the full `ProductCatalog` component tree. This is a deliberate scope decision: the hook owns the actual async logic (debounce, cache, cancellation) — testing it directly makes failures point at the right place immediately, and keeps the test independent of `SearchBar`'s markup.
 
 The cache test is the one worth reading closely:
 
@@ -100,11 +92,8 @@ Asserting on `result.current.products` (not `isLoading`) inside `waitFor` is del
 ## How to run it
 
 ```
-cd C:\p\study\react.p\ecom
 npm install
 npm test
 ```
 
 For a watch mode while working: `npm run test:watch`.
-
-Expected: 4 tests in `AddToCartForm.test.tsx`, 4 in `ShippingAddressForm.test.tsx`, 4 in `useProductSearch.test.ts` — 12 total, all passing. The hook test file will visibly take the longest (roughly a second or two) because two of its tests really wait out the 300ms debounce rather than faking the clock — see the trade-off note at the top of that file.

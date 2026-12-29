@@ -46,7 +46,7 @@ Each module has a concrete deliverable built inside the storefront.
 
 ## Capstone — Task Management Dashboard
 
-The dashboard is the application's main section, at `/` and `/tasks`. The storefront from Modules 1–5 is kept at `/shop`. Design decisions: `doc/06-task-dashboard.md`.
+The dashboard is the application's main section, at `/` and `/tasks`. The storefront from Modules 1–5 is kept at `/shop`, without a link from the dashboard. Design decisions: `doc/06-task-dashboard.md`.
 
 ## Status
 

@@ -1,6 +1,6 @@
 # Taskboard
 
-A task management dashboard built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. The repository also contains the storefront built during the first modules of the program.
+A task management dashboard built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. The repository also contains the storefront built during the first modules of the program. It has its own address, `/shop`, and the dashboard doesn't link to it.
 
 ## Getting started
 

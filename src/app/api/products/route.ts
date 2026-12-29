@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mockProducts } from "@/lib/mock-products";
-
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { simulateLatency } from "@/lib/delay";
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
 
   // Simulated network latency so the loading state in the UI is actually
   // observable in dev, instead of resolving instantly on localhost.
-  await delay(500);
+  await simulateLatency(500);
 
   // A magic value so the error UI can be exercised on demand, without
   // needing a real network failure: type "error" into the search box.

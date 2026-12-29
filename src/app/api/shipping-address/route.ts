@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { shippingAddressSchema } from "@/lib/validation/shipping-address";
-
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { simulateLatency } from "@/lib/delay";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -16,7 +13,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  await delay(500);
+  await simulateLatency(500);
 
   return NextResponse.json({ success: true, address: result.data });
 }

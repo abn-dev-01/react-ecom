@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mockProducts } from "@/lib/mock-products";
 import { createAddToCartSchema } from "@/lib/validation/add-to-cart";
-
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { simulateLatency } from "@/lib/delay";
 
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as {
@@ -39,7 +36,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  await delay(600);
+  await simulateLatency(600);
 
   // A rule the client has no way to know statically: current stock. This
   // is exactly the kind of check that belongs on the server only — the
